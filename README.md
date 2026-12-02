@@ -28,14 +28,14 @@ Guias: `LEIA-ME-INTEGRACAO.md` (Patrimônio e histórico de versões), `INTEGRAC
 ## Instalação no InfinityFree
 
 ### 1. Banco de dados
-No painel do InfinityFree (client area › Control Panel › **MySQL Databases**), o banco já criado é:
+No painel da hospedagem (na Hostinger: **Bancos de dados › MySQL**), crie um banco e um usuário e anote:
 
-| Campo | Valor |
+| Campo | Onde encontrar |
 |---|---|
-| Servidor (host) | `sqlXXX.infinityfree.com` |
-| Banco | `if0_00000000_Academic` |
-| Usuário | `if0_00000000` |
-| Senha | a senha da conta de hospedagem (vPanel), que aparece em client area › Account › **Show password** |
+| Servidor (host) | Hostinger: `localhost`; outras hospedagens mostram o endereço no painel |
+| Banco | o nome criado no painel |
+| Usuário | o usuário criado no painel |
+| Senha | a senha definida ao criar o usuário |
 
 ### 2. Enviar os arquivos pelo FileZilla
 1. Descompacte o `academus-php.zip` (o nome do arquivo continua o mesmo) no seu computador.
@@ -114,6 +114,13 @@ Módulo nativo, no portal `comp` (`app/c/purchases.php`). Fluxo: **Rascunho → 
 - **Voltar etapa e excluir:** quem tem a permissão *Voltar etapa e excluir* volta a solicitação uma etapa por vez (desfaz assinatura, compra ou recebimento) e exclui solicitações, sempre com motivo, registrado no histórico e na auditoria. Quem pediu pode excluir o próprio rascunho.
 - **Permissões:** *Solicitar* (`purchase:request`), *Comprar e receber* (`purchase:manage`), *Aprovar* (`purchase:approve`, Diretoria e Presidência), *Consulta* (`purchase:read`) e *Voltar etapa e excluir* (`purchase:admin`).
 - Também tem Fornecedores, Relatórios, Setores, avisos no sino e registro na auditoria.
+
+## Versão de demonstração (dados fictícios)
+
+Para apresentar a plataforma sem dados reais:
+- **Summa:** no instalador (`install/`), deixe marcada a opção de dados de exemplo. Cria o *Centro Universitário de Demonstração* com cursos, turmas, alunos, financeiro, avisos e uma solicitação de compra em cada etapa. Logins de exemplo com a senha `Academus@2026`: `secretaria@academus.dev`, `diretoria@academus.dev`, `financeiro@academus.dev`.
+- **Patrimônio:** no `patrimonio/install.php`, marque *Preencher com dados de demonstração* (notas, ativos e locais fictícios; só em banco vazio).
+- **Setor de TI:** depois de importar `banco/ti/schema.sql`, importe `banco/ti/demo.sql` (computadores e chamados fictícios). O arquivo é gerado por `tools/gerar_demo_ti.py`.
 
 ## Exportar para ERP (Omie)
 

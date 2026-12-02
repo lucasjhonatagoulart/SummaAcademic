@@ -24,8 +24,8 @@ if (is_file($cfgFile)) {
     if ($n > 0) page('<div class="alert a-ok"><div><strong>O ' . APP_NAME . ' já está instalado.</strong>Por segurança, apague a pasta <b>install/</b> no gerenciador de arquivos. <a href="../index.php">Ir para a tela de entrada</a>.</div></div>');
 }
 
-$f = array_merge(['db_host' => 'sqlXXX.infinityfree.com', 'db_name' => 'if0_00000000_Academic', 'db_user' => 'if0_00000000', 'db_pass' => '', 'inst_name' => 'Centro Universitário de Demonstração', 'inst_short' => 'UNIDEMO',
-    'inst_city' => 'São Paulo', 'inst_state' => 'SP', 'admin_name' => 'Administrador do Sistema', 'admin_email' => 'admin@academus.dev', 'admin_pass' => 'Summa@Demo2026', 'demo' => '1'], $_POST);
+$f = array_merge(['db_host' => 'localhost', 'db_name' => '', 'db_user' => '', 'db_pass' => '', 'inst_name' => 'Centro Universitário de Demonstração', 'inst_short' => 'UNIDEMO',
+    'inst_city' => 'São Paulo', 'inst_state' => 'SP', 'admin_name' => 'Administrador do Sistema', 'admin_email' => 'admin@academus.dev', 'admin_pass' => '', 'demo' => ''], $_POST);
 if ($_SERVER['REQUEST_METHOD'] === 'POST') $f['demo'] = isset($_POST['demo']) ? '1' : '';
 $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -58,7 +58,7 @@ $in = fn($k, $label, $type = 'text', $hint = '') => '<div class="field"><label f
 page('<h1 style="font-size:24px;color:var(--navy);margin-bottom:6px">Instalar o ' . APP_NAME . '</h1><p class="muted" style="margin-bottom:18px">No painel do InfinityFree, crie um banco MySQL (MySQL Databases) e copie os dados de conexão para os campos abaixo.</p>'
     . ($err ? '<div class="alert a-bad" style="margin-bottom:16px"><div>' . e($err) . '</div></div>' : '')
     . '<form method="post" class="stack"><div class="card"><div class="card-head"><div><h3>Banco de dados MySQL</h3><p>Em “MySQL Databases” no painel do InfinityFree.</p></div></div><div class="card-body"><div class="form-grid cols-2">'
-    . $in('db_host', 'Servidor (MySQL Hostname)', 'text', 'Ex.: sql123.infinityfree.com') . $in('db_name', 'Nome do banco (MySQL DB Name)') . $in('db_user', 'Usuário (MySQL Username)') . str_replace(' required', '', $in('db_pass', 'Senha (MySQL Password)', 'password', 'A senha da sua conta de hospedagem.'))
+    . $in('db_host', 'Servidor (MySQL Hostname)', 'text', 'Na Hostinger costuma ser localhost; em outras hospedagens, o endereço indicado no painel.') . $in('db_name', 'Nome do banco (MySQL DB Name)') . $in('db_user', 'Usuário (MySQL Username)') . str_replace(' required', '', $in('db_pass', 'Senha (MySQL Password)', 'password', 'A senha da sua conta de hospedagem.'))
     . '</div></div></div><div class="card"><div class="card-head"><div><h3>Instituição</h3></div></div><div class="card-body"><div class="form-grid cols-2">'
     . $in('inst_name', 'Nome da instituição') . $in('inst_short', 'Sigla') . $in('inst_city', 'Cidade') . $in('inst_state', 'UF')
     . '</div></div></div><div class="card"><div class="card-head"><div><h3>Administrador</h3><p>Perfil Administrador já criado, com acesso a tudo.</p></div></div><div class="card-body"><div class="form-grid cols-2">'

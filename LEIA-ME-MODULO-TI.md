@@ -17,8 +17,8 @@ Envie a pasta `ti` inteira para dentro de `htdocs/` (ao lado do `index.php` do S
 ## 2. Banco de dados
 O banco precisa estar na **mesma conta de hospedagem** do Summa. Na InfinityFree, um site não consegue usar o banco de outra conta.
 
-- **O Setor de TI atual (ti.exemplo.com) está na mesma conta do Summa:** copie para `htdocs/ti/config.php` os mesmos dados de banco do `config.php` do site atual. Os dados são mantidos. Não importe os arquivos SQL.
-- **Está em outra conta, ou é instalação nova:** crie um banco MySQL **só para o TI** na conta do Summa (não use o banco do Summa: as tabelas `accounts` e `docs` colidiriam). Importe `banco/ti/schema.sql` e, para levar os dados, exporte o banco atual pelo phpMyAdmin e importe no novo. Os dados iniciais (`dados.sql`, com a conta do administrador e os computadores da planilha) ficam fora do repositório público; estão no pacote `Summa-TI-1.0.1.zip`. Depois preencha o `config.php`.
+- **O Setor de TI já existe na mesma conta do Summa:** copie para `htdocs/ti/config.php` os mesmos dados de banco do `config.php` do site atual. Os dados são mantidos. Não importe os arquivos SQL.
+- **Está em outra conta, ou é instalação nova:** crie um banco MySQL **só para o TI** na conta do Summa (não use o banco do Summa: as tabelas `accounts` e `docs` colidiriam). Importe `banco/ti/schema.sql` e, para levar os dados, exporte o banco atual pelo phpMyAdmin e importe no novo. Para uma demonstração, importe também `banco/ti/demo.sql` (computadores e chamados fictícios). Depois preencha o `config.php`.
 
 Copie `htdocs/ti/config.example.php` para `htdocs/ti/config.php` e preencha host, nome do banco, usuário e senha. É o único arquivo que você edita, e ele não vai para o repositório.
 

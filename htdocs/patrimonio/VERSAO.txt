@@ -37,3 +37,8 @@ Versão 1.9.3 (19/11/2026) — entradas do módulo Compras do Summa.
 - A tabela summa_purchase_imports (criada sozinha) impede importar o mesmo envio duas vezes; arquivos inválidos vão para entradas-compras/com-erro/.
 - Visão geral e Notas fiscais mostram um aviso com quantas notas de Compras aguardam classificação.
 - Novo teste: tests/test_summa_purchases.php.
+
+Versão 1.9.4 (02/12/2026) — dados de demonstração.
+- O instalador ganhou a opção "Preencher com dados de demonstração": instituição fictícia, contas e locais, três notas incorporadas e uma em rascunho, ativos com patrimônio, um ativo sem nota e um baixado. Só funciona num banco vazio.
+- Textos do instalador sem referência a uma hospedagem específica.
+- Novo teste: tests/test_demo_data.php.
