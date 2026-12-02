@@ -24,7 +24,7 @@ check((int)$q("SELECT COUNT(*) FROM assets WHERE classification = 'small' AND pa
 check((int)$q("SELECT COUNT(*) FROM assets WHERE status = 'disposed'") === 1, 'um ativo baixado');
 check(abs((float)$q("SELECT SUM(value) FROM assets WHERE invoiceId = 1") - (float)$q('SELECT total FROM invoices WHERE id = 1')) < 0.01, 'valores dos ativos somam a nota');
 check((int)$q("SELECT COUNT(*) FROM catalogs WHERE kind = 'location'") === 8, 'locais cadastrados');
-check(!str_contains(strtolower((string)$q("SELECT GROUP_CONCAT(supplier || recipient) FROM invoices")), 'exemplo'), 'nenhum dado real');
+check((int)$q("SELECT COUNT(*) FROM invoices WHERE recipient <> 'Centro Universitário de Demonstração Ltda.'") === 0, 'todas as notas são da instituição fictícia');
 try { seed_patrimony_demo($pdo); check(false, 'não preenche banco que já tem dados'); } catch (RuntimeException) { check(true, 'não preenche banco que já tem dados'); }
 echo "$total verificações, $failures falhas\n";
 exit($failures ? 1 : 0);
