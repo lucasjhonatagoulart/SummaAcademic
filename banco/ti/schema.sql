@@ -1,5 +1,5 @@
 -- Setor de TI: estrutura do banco (MySQL / MariaDB).
--- Importe pelo phpMyAdmin da InfinityFree: selecione o seu banco > aba "Importar" > escolha este arquivo.
+-- Importe pelo phpMyAdmin (hPanel › Bancos de dados › phpMyAdmin): selecione o seu banco > aba "Importar" > escolha este arquivo.
 
 SET NAMES utf8mb4;
 

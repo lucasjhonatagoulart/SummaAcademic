@@ -1,5 +1,5 @@
 <?php
-// Gerador de planilha Excel (.xlsx) sem bibliotecas externas: usa ZipArchive (disponível no InfinityFree).
+// Gerador de planilha Excel (.xlsx) sem bibliotecas externas: usa ZipArchive (extensão zip, ativa por padrão na Hostinger).
 // Cada aba: ['name' => 'Nome', 'cols' => [['Título', largura, tipo], ...], 'rows' => [[...], ...]]
 // Tipos: 'text', 'money' (centavos → R$ com 2 casas), 'date' (AAAA-MM-DD → data do Excel), 'int'.
 

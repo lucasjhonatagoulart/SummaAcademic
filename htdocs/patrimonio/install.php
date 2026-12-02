@@ -129,7 +129,7 @@ header('Cache-Control: no-store, private');
                 <a class="button primary" href="index.php?page=login">Ir para o login</a>
             <?php else: ?>
                 <p>Crie a primeira conta administradora. Depois dela, o acesso ao sistema será somente por usuários cadastrados.</p>
-                <div class="alert">Antes de criar a primeira conta, proteja temporariamente o site inteiro com a proteção por senha de diretório do painel da hospedagem. Remova essa proteção depois que o cadastro terminar.</div>
+                <div class="alert">Antes de criar a primeira conta, proteja temporariamente esta pasta com senha (hPanel › Avançado › Diretórios protegidos por senha). Remova essa proteção depois que o cadastro terminar.</div>
                 <?php if ($error !== ''): ?><div class="alert error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div><?php endif; ?>
                 <form method="post" autocomplete="off">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars($token, ENT_QUOTES, 'UTF-8') ?>">

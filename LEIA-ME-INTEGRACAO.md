@@ -39,7 +39,7 @@ Este pacote é o Summa completo, já com o Patrimônio incluído como módulo. N
 
 ### 1. Faça um backup antes
 
-No painel do InfinityFree, exporte os dois bancos: o do Summa e o do Patrimônio (`..._ativo`). Copie também os dois `config.php` atuais.
+Pelo phpMyAdmin da hospedagem, exporte os dois bancos: o do Summa e o do Patrimônio. Copie também os dois `config.php` atuais. (Migração para a Hostinger: veja `IMPLANTACAO-HOSTINGER.md`.)
 
 ### 2. Envie os arquivos
 

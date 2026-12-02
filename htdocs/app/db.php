@@ -1,5 +1,5 @@
 <?php
-// Conexão PDO (MySQL no InfinityFree; SQLite só para testes locais) e atalhos de consulta.
+// Conexão PDO (MySQL/MariaDB na hospedagem; SQLite só para testes locais) e atalhos de consulta.
 
 function db(): PDO {
     static $pdo = null;

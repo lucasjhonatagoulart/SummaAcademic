@@ -163,6 +163,6 @@ function render_uninstalled(string $detail = ''): never
 {
     http_response_code(503);
     $message = $detail !== '' ? h($detail) : 'A base de dados ainda não foi instalada.';
-    echo auth_page('Configurar', '<div><p class="eyebrow">Configuração necessária</p><h1>Preparar o sistema</h1></div><p>' . $message . '</p><a class="button primary" href="install.php">Abrir instalador</a><p class="tiny-note">Se o MySQL não conectar, confira host, usuário, senha e nome do banco no painel da InfinityFree e em config.php.</p>');
+    echo auth_page('Configurar', '<div><p class="eyebrow">Configuração necessária</p><h1>Preparar o sistema</h1></div><p>' . $message . '</p><a class="button primary" href="install.php">Abrir instalador</a><p class="tiny-note">Se o MySQL não conectar, confira host, usuário, senha e nome do banco no painel da hospedagem (na Hostinger: hPanel › Bancos de dados) e em config.php.</p>');
     exit;
 }

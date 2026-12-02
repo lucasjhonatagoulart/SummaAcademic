@@ -1,6 +1,6 @@
 <?php
-// Envio de e-mail por SMTP externo (o InfinityFree gratuito bloqueia a função mail() do PHP).
-// Configure em Painel de controle › Instituição › E-mail (ex.: Gmail com senha de app, Brevo, SMTP2GO).
+// Envio de e-mail por SMTP externo (não depende da função mail() do PHP, que muitas hospedagens bloqueiam ou mandam para o spam).
+// Configure em Painel de controle › Instituição › E-mail (ex.: caixa do domínio na Hostinger, Gmail com senha de app, Brevo).
 
 function mail_configured(): bool { return (bool) setting('smtp_host'); }
 
