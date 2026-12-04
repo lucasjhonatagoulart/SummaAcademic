@@ -14,6 +14,7 @@ if (!is_array($config) || empty($config['db_host']) || empty($config['db_name'])
 }
 require_once __DIR__ . '/app/ui.php';
 require_once __DIR__ . '/app/security.php';
+require_once __DIR__ . '/app/demo_data.php';
 
 $isHttps = !empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off';
 session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $isHttps, 'httponly' => true, 'samesite' => 'Lax']);
@@ -76,6 +77,7 @@ try {
                     $pdo->prepare('INSERT INTO admin_permission_seeded (admin_id) VALUES (?)')->execute([$adminId]);
                     $grant = $pdo->prepare('INSERT INTO admin_permissions (admin_id, permission) VALUES (?, ?)');
                     foreach (array_keys(admin_permission_definitions()) as $permission) $grant->execute([$adminId, $permission]);
+                    if (!empty($_POST['demo']) && patrimony_demo_is_empty($pdo)) seed_patrimony_demo($pdo);
                     $pdo->commit();
                     $created = true;
                     $done = true;
@@ -127,13 +129,14 @@ header('Cache-Control: no-store, private');
                 <a class="button primary" href="index.php?page=login">Ir para o login</a>
             <?php else: ?>
                 <p>Crie a primeira conta administradora. Depois dela, o acesso ao sistema será somente por usuários cadastrados.</p>
-                <div class="alert">Antes de criar a primeira conta, proteja temporariamente o site inteiro com o recurso Protected Directories do painel InfinityFree. Remova essa proteção depois que o cadastro terminar.</div>
+                <div class="alert">Antes de criar a primeira conta, proteja temporariamente esta pasta com senha (hPanel › Avançado › Diretórios protegidos por senha). Remova essa proteção depois que o cadastro terminar.</div>
                 <?php if ($error !== ''): ?><div class="alert error" role="alert"><?= htmlspecialchars($error, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></div><?php endif; ?>
                 <form method="post" autocomplete="off">
                     <input type="hidden" name="csrf" value="<?= htmlspecialchars($token, ENT_QUOTES, 'UTF-8') ?>">
                     <label class="field"><span>Usuário administrador</span><input type="text" name="username" minlength="3" maxlength="80" required autocomplete="username"></label>
                     <label class="field"><span>Senha nova (mínimo 8 caracteres)</span><input type="password" name="password" minlength="8" maxlength="72" required autocomplete="new-password"><small>Recomendamos 12 ou mais caracteres. O limite técnico é de 72 bytes para evitar truncamento pelo algoritmo de hash usado no PHP.</small></label>
                     <label class="field"><span>Confirmar senha</span><input type="password" name="password_confirm" minlength="8" maxlength="72" required autocomplete="new-password"></label>
+                    <label class="field" style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="demo" value="1"><span>Preencher com dados de demonstração (instituição fictícia, notas e ativos de exemplo)</span></label>
                     <button class="button primary" type="submit">Criar primeira conta e instalar</button>
                 </form>
                 <p class="tiny-note">Esta página só permite criar a primeira conta quando o banco não tem administradores. Depois do cadastro, o instalador ficará bloqueado.</p>

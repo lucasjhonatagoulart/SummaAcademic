@@ -1,4 +1,4 @@
-# Setor de TI - regras do Apache (InfinityFree aceita .htaccess)
+# Setor de TI - regras do Apache (Apache/LiteSpeed com .htaccess, como na Hostinger)
 Options -Indexes
 DirectoryIndex index.php
 

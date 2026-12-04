@@ -2,9 +2,9 @@
 // Copie este arquivo para config.php e substitua os valores no painel do seu provedor.
 // Não envie config.php por e-mail público e não o coloque em repositório aberto.
 return [
-    'db_host' => 'sqlXXX.infinityfree.com',
-    'db_name' => 'if0_12345678_ativa',
-    'db_user' => 'if0_12345678',
+    'db_host' => 'localhost',            // na Hostinger é sempre localhost
+    'db_name' => 'u123456789_patrimonio', // hPanel › Bancos de dados
+    'db_user' => 'u123456789_patrimonio',
     'db_pass' => 'SUBSTITUA_PELA_SENHA_DO_BANCO',
 
     // Módulo do Summa (opcional). Com este bloco, o login é feito pelo Summa e o sistema

@@ -207,6 +207,82 @@ function seed_demo(int $inst, int $adminId): void {
     foreach ($ann as [$k, $cat, $t, $b, $aud, $pin, $from, $to, $by])
         insert('announcements', ['institution_id' => $inst, 'kind' => $k, 'category' => $cat, 'title' => $t, 'body' => $b, 'audience' => $aud, 'author_label' => $by, 'pinned' => $pin,
             'published_on' => date('Y-m-d', strtotime($from)), 'expires_on' => $to ? date('Y-m-d', strtotime($to)) : null, 'created_by' => $adminId, 'created_at' => now()]);
+    seed_purchases_demo($inst, $adminId);
+}
+/** Compras de demonstração: uma solicitação em cada etapa, com itens, cotações e histórico (dados fictícios) */
+function seed_purchases_demo(int $inst, int $adminId): void {
+    $uid = fn(string $email) => (int) val('SELECT id FROM users WHERE email = ?', [$email]);
+    $sec = $uid('secretaria@academus.dev'); $dir = $uid('diretoria@academus.dev'); $fin = $uid('financeiro@academus.dev');
+    if (!$sec || !$dir || !$fin) return;
+    foreach ([[$sec, 'purchase:request'], [$fin, 'purchase:request'], [$fin, 'purchase:manage']] as [$u, $perm])
+        if (!val('SELECT 1 FROM user_permissions WHERE user_id = ? AND perm = ?', [$u, $perm])) insert('user_permissions', ['user_id' => $u, 'perm' => $perm, 'effect' => 'GRANT']);
+    set_setting('purchase_sectors:' . $inst, json_encode(['Administração', 'Biblioteca', 'Coordenação de Cursos', 'Diretoria', 'Financeiro', 'Laboratórios', 'Manutenção', 'Secretaria Acadêmica', 'TI'], JSON_UNESCAPED_UNICODE));
+    $at = fn(string $rel) => date('Y-m-d H:i:s', strtotime($rel));
+    $day = fn(string $rel) => date('Y-m-d', strtotime($rel));
+    $brl = fn(int $c) => 'R$ ' . number_format($c / 100, 2, ',', '.');
+    // [requerente, setor, justificativa, prioridade, local, pagamento, parcelas, criada, itens [desc, qtd, unid, estimado, patrimoniável], cotações [fornecedor, local, pag, parc, prazo, frete, [preços]], vencedora, etapa]
+    $reqs = [
+        [$sec, 'Secretaria Acadêmica', 'Repor o material de expediente do semestre: papel, toner e pastas para os processos de matrícula.', 'NORMAL', 'Fornecedor local ou loja física', 'BOLETO', 1, '-40 days',
+            [['Papel sulfite A4 (resma 500 folhas)', 40, 'resma', 2890, 0], ['Toner para impressora laser', 6, 'un.', 18900, 0], ['Pasta suspensa', 100, 'un.', 350, 0]], [], null, 'RECEBIDA'],
+        [$fin, 'Laboratórios', 'Os projetores das salas 201 a 204 estão com a lâmpada no fim da vida útil e a imagem está fraca.', 'URGENTE', 'Mercado Livre', 'CARTAO', 6, '-25 days',
+            [['Projetor multimídia 3.600 lumens', 4, 'un.', 289000, 1], ['Suporte de teto para projetor', 4, 'un.', 12900, 1]],
+            [['Áudio & Imagem Distribuidora', 'Site do fornecedor', 'BOLETO', 1, 10, 0, [279900, 11900]], ['Loja ProjetaMais', 'Mercado Livre', 'CARTAO', 6, 4, 8000, [284900, 10900]], ['Magalu', 'Magalu', 'PIX', 1, 7, 0, [299000, 13900]]], 1, 'COMPRADA'],
+        [$sec, 'Biblioteca', 'Cadeiras da sala de estudos quebradas; precisamos repor antes da semana de provas.', 'NORMAL', 'Fornecedor local ou loja física', 'PIX', 1, '-12 days',
+            [['Cadeira fixa estofada', 20, 'un.', 32900, 1]], [], null, 'APROVADA'],
+        [$sec, 'TI', 'Notebooks para o laboratório móvel usado nas aulas práticas de programação.', 'NORMAL', 'Site do fornecedor', 'BOLETO', 1, '-9 days',
+            [['Notebook 15,6" Core i5, 16 GB, SSD 512 GB', 10, 'un.', 349000, 1], ['Mouse sem fio', 10, 'un.', 6900, 0]],
+            [['Delta Informática', 'Site do fornecedor', 'BOLETO', 1, 12, 0, [339900, 5990]], ['TecnoShop', 'Amazon', 'CARTAO', 10, 5, 15000, [344900, 6490]]], null, 'APROVACAO'],
+        [$fin, 'TI', 'O Wi-Fi do bloco B não alcança as salas do fundo; os alunos reclamam nas avaliações.', 'URGENTE', 'Amazon', 'CARTAO', 3, '-5 days',
+            [['Roteador Wi-Fi 6 de teto (access point)', 6, 'un.', 79000, 1]],
+            [['Conecta Redes', 'Site do fornecedor', 'BOLETO', 1, 8, 0, [74900]]], null, 'COTACAO'],
+        [$sec, 'Biblioteca', 'Livros da bibliografia básica dos cursos de Administração e ADS que estão em falta no acervo.', 'NORMAL', 'Amazon', 'BOLETO', 1, '-2 days',
+            [['Livro: Fundamentos de Administração (ed. atual)', 6, 'un.', 15900, 1], ['Livro: Estruturas de Dados em Python', 6, 'un.', 12900, 1]], [], null, 'ENVIADA'],
+        [$fin, 'Administração', 'Cafeteira para a sala dos professores.', 'NORMAL', 'Magalu', 'PIX', 1, '-20 days',
+            [['Cafeteira elétrica 30 xícaras', 1, 'un.', 45900, 1]], [], null, 'RECUSADA'],
+    ];
+    foreach ($reqs as [$req, $sector, $just, $prio, $place, $pay, $inst_n, $created, $items, $quotes, $winIdx, $status]) {
+        $c = $at($created);
+        $id = insert('purchase_requests', ['institution_id' => $inst, 'requester_id' => $req, 'title' => 'Solicitação de Compra', 'sector' => $sector, 'justification' => $just, 'priority' => $prio,
+            'place' => $place, 'payment' => $pay, 'installments' => $inst_n, 'status' => $status, 'created_at' => $c, 'updated_at' => $c]);
+        update('purchase_requests', ['title' => purchase_title($id)], 'id = ?', [$id]);
+        $itemIds = []; $est = 0;
+        foreach ($items as $k => [$d, $q, $un, $v, $pat]) { $itemIds[] = insert('purchase_items', ['request_id' => $id, 'position' => $k + 1, 'description' => $d, 'quantity' => $q, 'unit' => $un, 'est_unit_cents' => $v, 'patrimonial' => $pat]); $est += $q * $v; }
+        $ev = function (int $actor, string $action, ?string $note, ?string $from, string $when) use ($id) { insert('purchase_events', ['request_id' => $id, 'actor_id' => $actor, 'action' => $action, 'note' => $note, 'from_status' => $from, 'created_at' => $when]); };
+        $ev($req, 'enviada', null, 'RASCUNHO', $c);
+        $qIds = [];
+        if ($quotes) {
+            $ev($dir, 'pedido_cotacao', 'Cotar em pelo menos duas lojas.', 'ENVIADA', $at($created . ' +1 day'));
+            foreach ($quotes as [$sup, $qplace, $qpay, $qinst, $days, $ship, $prices]) {
+                $total = $ship; foreach ($prices as $k => $pr) $total += $items[$k][1] * $pr;
+                $qid = insert('purchase_quotes', ['request_id' => $id, 'supplier' => $sup, 'place' => $qplace, 'payment' => $qpay, 'installments' => $qinst, 'delivery_days' => $days, 'shipping_cents' => $ship, 'total_cents' => $total, 'created_by' => $req, 'created_at' => $at($created . ' +2 days')]);
+                foreach ($prices as $k => $pr) insert('purchase_quote_prices', ['quote_id' => $qid, 'item_id' => $itemIds[$k], 'unit_cents' => $pr]);
+                $qIds[] = [$qid, $sup, $total];
+                $ev($req, 'cotacao', $sup . ' · ' . $brl($total), null, $at($created . ' +2 days'));
+            }
+            if ($status !== 'COTACAO') $ev($req, 'para_aprovacao', null, 'COTACAO', $at($created . ' +3 days'));
+        }
+        $decided = $at($created . ' +4 days');
+        if (in_array($status, ['APROVADA', 'COMPRADA', 'RECEBIDA'], true)) {
+            $w = $winIdx !== null ? $qIds[$winIdx] : null;
+            update('purchase_requests', ['winner_quote_id' => $w[0] ?? null, 'approved_cents' => $w[2] ?? $est, 'decided_by' => $dir, 'decided_at' => $decided,
+                'decision_note' => $w && $winIdx !== 0 ? 'Entrega mais rápida e parcelamento sem juros.' : null], 'id = ?', [$id]);
+            $ev($dir, $w ? 'aprovada' : 'aprovada_direto', $w ? $w[1] . ' · ' . $brl($w[2]) : $brl($est), $w ? 'APROVACAO' : 'ENVIADA', $decided);
+        }
+        if (in_array($status, ['COMPRADA', 'RECEBIDA'], true)) {
+            update('purchase_requests', ['purchase_ref' => 'PED-' . (4100 + $id), 'purchased_on' => $day($created . ' +5 days')], 'id = ?', [$id]);
+            $ev($fin, 'comprada', 'Pedido PED-' . (4100 + $id), 'APROVADA', $at($created . ' +5 days'));
+        }
+        if ($status === 'RECEBIDA') {
+            update('purchase_requests', ['invoice_number' => (string) (2025000 + $id * 37), 'received_on' => $day($created . ' +12 days'), 'received_by' => $fin], 'id = ?', [$id]);
+            q('UPDATE purchase_items SET received_qty = quantity WHERE request_id = ?', [$id]);
+            $ev($fin, 'recebida', 'NF-e ' . (2025000 + $id * 37), 'COMPRADA', $at($created . ' +12 days'));
+        }
+        if ($status === 'RECUSADA') {
+            update('purchase_requests', ['decided_by' => $dir, 'decided_at' => $decided, 'decision_note' => 'Fora do orçamento deste semestre; reavaliar em fevereiro.'], 'id = ?', [$id]);
+            $ev($dir, 'recusada', 'Fora do orçamento deste semestre; reavaliar em fevereiro.', 'ENVIADA', $decided);
+        }
+        update('purchase_requests', ['updated_at' => (string) val('SELECT MAX(created_at) FROM purchase_events WHERE request_id = ?', [$id])], 'id = ?', [$id]);
+    }
 }
 function cpf_with_digits(string $nine): string {
     $c = $nine;
